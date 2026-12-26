@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#540302" />
+  <title>&#8203;</title>
+  <link rel="preload" as="image" href="./photo-frame-filled.png" />
+  <link rel="prefetch" href="./next.html" />
+  <link rel="prefetch" as="image" href="./next-bg.jpg" />
+  <link rel="prefetch" as="image" href="./photo-tree-frame.png" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      width: 100%;
+      height: 100%;
+      background-color: #540302;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100dvh;
+      position: relative;
+      isolation: isolate;
+      overflow-x: hidden;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 40px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #540302;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='40' viewBox='0 0 42 40'%3E%3Crect width='42' height='40' fill='%23540302'/%3E%3Ccircle cx='10.5' cy='10' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='31.5' cy='30' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-position: top left;
+      background-size: 42px 40px;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(ellipse at 50% 44%, rgba(84, 3, 2, 0) 28%, rgba(28, 0, 0, 0.56) 100%);
+      pointer-events: none;
+    }
+
+    .corner-sticker {
+      position: fixed;
+      z-index: 0;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5));
+      opacity: 0.94;
+    }
+
+    .corner-sticker--roses {
+      top: clamp(20px, 6vh, 64px);
+      left: clamp(16px, 4.5vw, 76px);
+      width: clamp(66px, 10vw, 128px);
+      transform: rotate(-11deg);
+      animation: corner-float-a 6.4s ease-in-out infinite;
+    }
+
+    .corner-sticker--butterfly {
+      bottom: clamp(44px, 12vh, 118px);
+      left: clamp(20px, 5vw, 88px);
+      width: clamp(78px, 10vw, 122px);
+      transform: rotate(10deg);
+      animation: corner-float-b 7.1s ease-in-out infinite;
+    }
+
+    .corner-sticker--bow {
+      top: clamp(76px, 12.5vh, 112px);
+      right: clamp(18px, 4.5vw, 78px);
+      width: clamp(54px, 8vw, 98px);
+      transform: rotate(14deg);
+      animation: corner-float-b 6.6s ease-in-out infinite;
+    }
+
+    .corner-sticker--loop {
+      bottom: clamp(34px, 10vh, 112px);
+      right: clamp(18px, 5vw, 90px);
+      width: clamp(66px, 10vw, 120px);
+      transform: rotate(-10deg);
+      animation: corner-float-a 6.8s ease-in-out infinite;
+    }
+
+    @keyframes corner-float-a {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(-10deg); }
+      50% { transform: translate3d(0, -10px, 0) rotate(-6deg); }
+    }
+
+    @keyframes corner-float-b {
+      0%, 100% { transform: translate3d(0, -4px, 0) rotate(12deg); }
+      50% { transform: translate3d(0, 8px, 0) rotate(8deg); }
+    }
+
+    @media (max-width: 680px) {
+      .corner-sticker--butterfly {
+        display: none;
+      }
+      .corner-sticker--roses {
+        top: 16px;
+        left: 12px;
+        width: 62px;
+      }
+      .corner-sticker--bow {
+        top: 70px;
+        right: 14px;
+        width: 50px;
+      }
+      .corner-sticker--loop {
+        bottom: 24px;
+        right: 12px;
+        width: 62px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .corner-sticker { animation: none !important; }
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 2.8dvh, 26px);
+    }
+
+    .frame-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .frame-inner {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+    }
+
+    .photo-frame {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: clamp(190px, 48dvh, 450px);
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.55));
+    }
+
+    .home-sticker {
+      position: absolute;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.42));
+    }
+
+    .home-sticker--pin {
+      top: -6%;
+      left: 53%;
+      z-index: 4;
+      width: clamp(44px, 7.5vw, 66px);
+      transform: translateX(-50%) rotate(-8deg);
+    }
+
+    .home-sticker--cassette {
+      bottom: -2%;
+      left: clamp(-24px, -4vw, -8px);
+      z-index: 1;
+      width: clamp(64px, 12vw, 108px);
+      transform: rotate(-13deg);
+    }
+
+    .home-sticker--sparkle {
+      top: -3%;
+      right: clamp(-18px, -3vw, -4px);
+      z-index: 4;
+      width: clamp(40px, 7vw, 62px);
+      transform: rotate(10deg);
+      animation: home-twinkle 4.4s ease-in-out infinite;
+    }
+
+    @keyframes home-twinkle {
+      0%, 100% { transform: rotate(10deg) scale(1); }
+      50% { transform: rotate(14deg) scale(1.06); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .home-sticker--sparkle { animation: none; }
+    }
+
+    .passcode-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2dvh, 18px);
+      width: 100%;
+    }
+
+    .passcode-label {
+      color: #ffffff;
+      font-size: clamp(13px, 2.2vw, 17px);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(84, 3, 2, 0.98), 0 0 18px rgba(0, 0, 0, 0.45);
+      user-select: none;
+    }
+
+    .passcode-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2.8vw, 16px);
+    }
+
+    .passcode-digit {
+      width: clamp(50px, 14vw, 62px);
+      height: clamp(46px, 12.8vw, 56px);
+      border: 2.5px solid #ffffff;
+      border-radius: clamp(13px, 3.2vw, 16px);
+      background-color: rgba(84, 3, 2, 0.9);
+      color: #ffffff;
+      font-family: "SF Mono", "Cascadia Mono", "Consolas", ui-monospace, monospace;
+      font-size: clamp(20px, 4.5vw, 24px);
+      font-weight: 500;
+      line-height: 1;
+      text-align: center;
+      caret-color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease, transform 120ms ease;
+    }
+
+    .passcode-digit:hover {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .passcode-digit:focus {
+      border-color: #ffffff;
+      background-color: rgba(84, 3, 2, 0.96);
+      box-shadow: 0 0 0 3.5px rgba(255, 255, 255, 0.32), 0 6px 16px rgba(0, 0, 0, 0.38);
+      transform: translateY(-1px);
+    }
+
+    .passcode-digit::selection {
+      background: rgba(246, 232, 229, 0.28);
+    }
+
+    .passcode-inputs.is-shake {
+      animation: pin-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    .passcode-block[data-state="error"] .passcode-digit {
+      border-color: #ff9c9a;
+      box-shadow: 0 0 0 3px rgba(255, 130, 128, 0.28), 0 6px 16px rgba(0, 0, 0, 0.36);
+    }
+
+    .passcode-block[data-state="unlocked"] .passcode-digit {
+      border-color: #b8f5cf;
+      background-color: rgba(16, 62, 34, 0.72);
+      box-shadow: 0 0 0 3px rgba(154, 240, 189, 0.28), 0 8px 18px rgba(0, 0, 0, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .passcode-status {
+      min-height: 20px;
+      font-size: clamp(12px, 2vw, 14px);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-align: center;
+      color: transparent;
+      text-shadow: 0 1px 10px rgba(84, 3, 2, 0.95);
+      transition: color 180ms ease, opacity 180ms ease;
+      user-select: none;
+    }
+
+    .passcode-block[data-state="error"] .passcode-status {
+      color: #ffe0de;
+    }
+
+    .passcode-block[data-state="unlocked"] .passcode-status {
+      color: #c9f7dc;
+    }
+
+    @keyframes pin-shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-7px); }
+      40%, 60% { transform: translateX(7px); }
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: clamp(168px, 42vw, 210px);
+      padding: clamp(12px, 2.2vw, 14px) clamp(24px, 5vw, 32px);
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      background-color: #ffffff;
+      color: #540302;
+      font-size: clamp(14px, 2.4vw, 16px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+    }
+
+    .cta-btn svg {
+      transition: transform 150ms ease;
+    }
+
+    .cta-btn[data-unlocked="false"] {
+      background-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.52);
+      color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .cta-btn[data-unlocked="false"]:hover {
+      background-color: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.72);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+    }
+
+    .cta-btn[data-unlocked="false"] .cta-arrow {
+      display: none;
+    }
+
+    .cta-btn[data-unlocked="true"] .cta-lock {
+      display: none;
+    }
+
+    .cta-btn[data-unlocked="true"] {
+      animation: cta-unlock-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44), 0 0 0 3px rgba(201, 247, 220, 0.3);
+    }
+
+    .cta-btn[data-unlocked="true"]:hover {
+      background-color: #fff6ec;
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), 0 0 0 4px rgba(255, 255, 255, 0.28);
+    }
+
+    .cta-btn[data-unlocked="true"]:hover .cta-arrow {
+      transform: translateX(3px);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .cta-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.4), 0 12px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    @keyframes cta-unlock-pop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .passcode-inputs.is-shake,
+      .cta-btn[data-unlocked="true"] {
+        animation: none !important;
+      }
+      .passcode-digit,
+      .cta-btn {
+        transition: none !important;
+      }
+    }
+
+    @media (max-height: 620px) {
+      .stage {
+        gap: 12px;
+      }
+
+      .photo-frame {
+        max-height: 42dvh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <img class="corner-sticker corner-sticker--roses" src="./assets/stickers/s1-3.png" alt="" aria-hidden="true" decoding="async" />
+  <img class="corner-sticker corner-sticker--butterfly" src="./assets/stickers/s1-5.png" alt="" aria-hidden="true" decoding="async" />
+  <img class="corner-sticker corner-sticker--bow" src="./assets/stickers/s2-10.png" alt="" aria-hidden="true" decoding="async" />
+  <img class="corner-sticker corner-sticker--loop" src="./assets/stickers/s2-8.png" alt="" aria-hidden="true" decoding="async" />
+  <main class="stage">
+    <div class="frame-wrap">
+      <div class="frame-inner">
+        <img
+          class="home-sticker home-sticker--cassette"
+          src="./assets/stickers/s1-4.png"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
+        <img
+          id="hero-frame"
+          class="photo-frame"
+          src="./photo-frame-filled.png"
+          alt="Group photo in vintage frame"
+          width="1014"
+          height="693"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <img
+          class="home-sticker home-sticker--pin"
+          src="./assets/stickers/s2-2.png"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
+        <img
+          class="home-sticker home-sticker--sparkle"
+          src="./assets/stickers/s2-5.png"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <section id="passcode-block" class="passcode-block" data-state="locked" aria-label="Passcode entry">
+      <label class="passcode-label" for="pin-1">ENTER A PASSCODE</label>
+      <div id="passcode-inputs" class="passcode-inputs" role="group" aria-label="4-digit passcode">
+        <input
+          id="pin-1"
+          class="passcode-digit"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          data-lpignore="true"
+          aria-label="Passcode digit 1"
+          aria-invalid="false"
+        />
+        <input
+          id="pin-2"
+          class="passcode-digit"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          data-lpignore="true"
+          aria-label="Passcode digit 2"
+          aria-invalid="false"
+        />
+        <input
+          id="pin-3"
+          class="passcode-digit"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          data-lpignore="true"
+          aria-label="Passcode digit 3"
+          aria-invalid="false"
+        />
+        <input
+          id="pin-4"
+          class="passcode-digit"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          data-lpignore="true"
+          aria-label="Passcode digit 4"
+          aria-invalid="false"
+        />
+      </div>
+      <p id="passcode-status" class="passcode-status" role="status" aria-live="polite">&nbsp;</p>
+    </section>
+
+    <a id="next-cta" class="cta-btn" data-unlocked="false" aria-disabled="true" role="button" tabindex="0">
+      <svg class="cta-lock" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="2"/>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span id="cta-text">Next Page</span>
+      <svg class="cta-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="M3.75 9H14.25M14.25 9L9.75 4.5M14.25 9L9.75 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </main>
+
+  <script>
+    (function () {
+      const PASSCODE = "2712";
+      const NEXT_URL = "./next.html";
+      const block = document.getElementById("passcode-block");
+      const inputsWrap = document.getElementById("passcode-inputs");
+      const statusEl = document.getElementById("passcode-status");
+      const ctaBtn = document.getElementById("next-cta");
+      const inputs = Array.from(document.querySelectorAll(".passcode-digit"));
+
+      let isUnlocked = false;
+      let clearTimer = 0;
+
+      function getCode() {
+        return inputs.map((el) => el.value).join("");
+      }
+
+      function setInvalidAria(invalid) {
+        inputs.forEach((el) => el.setAttribute("aria-invalid", String(invalid)));
+      }
+
+      function triggerShake() {
+        inputsWrap.classList.remove("is-shake");
+        void inputsWrap.offsetWidth;
+        inputsWrap.classList.add("is-shake");
+      }
+
+      function setLockedState(message = "") {
+        isUnlocked = false;
+        block.dataset.state = message ? "error" : "locked";
+        statusEl.textContent = message || "\u00a0";
+        ctaBtn.dataset.unlocked = "false";
+        ctaBtn.setAttribute("aria-disabled", "true");
+        ctaBtn.removeAttribute("href");
+        setInvalidAria(Boolean(message));
+      }
+
+      function setUnlockedState() {
+        if (clearTimer) {
+          clearTimeout(clearTimer);
+          clearTimer = 0;
+        }
+        isUnlocked = true;
+        block.dataset.state = "unlocked";
+        statusEl.textContent = "Passcode accepted";
+        ctaBtn.dataset.unlocked = "true";
+        ctaBtn.setAttribute("aria-disabled", "false");
+        ctaBtn.setAttribute("href", NEXT_URL);
+        setInvalidAria(false);
+        inputsWrap.classList.remove("is-shake");
+      }
+
+      function clearDigitsAndFocusFirst() {
+        inputs.forEach((el) => {
+          el.value = "";
+          el.dataset.prev = "";
+        });
+        inputs[0].focus();
+      }
+
+      function handleWrongPasscode(message, shouldClear) {
+        setLockedState(message);
+        triggerShake();
+        if (clearTimer) clearTimeout(clearTimer);
+        if (shouldClear) {
+          clearTimer = window.setTimeout(() => {
+            clearTimer = 0;
+            if (!isUnlocked) {
+              clearDigitsAndFocusFirst();
+            }
+          }, 560);
+        } else {
+          const firstEmpty = inputs.find((el) => !el.value) || inputs[0];
+          firstEmpty.focus();
+        }
+      }
+
+      function evaluatePasscode() {
+        if (clearTimer) {
+          clearTimeout(clearTimer);
+          clearTimer = 0;
+        }
+        const code = getCode();
+        if (code === PASSCODE) {
+          setUnlockedState();
+          return true;
+        }
+        if (code.length === inputs.length) {
+          handleWrongPasscode("Wrong passcode — try again", true);
+          return false;
+        }
+        setLockedState("");
+        return false;
+      }
+
+      function attemptProceed(event) {
+        if (event) event.preventDefault();
+        const code = getCode();
+        if (code === PASSCODE) {
+          setUnlockedState();
+          window.location.href = NEXT_URL;
+          return;
+        }
+        if (code.length < inputs.length) {
+          handleWrongPasscode("Enter the 4-digit passcode", false);
+        } else {
+          handleWrongPasscode("Wrong passcode — try again", true);
+        }
+      }
+
+      ctaBtn.addEventListener("click", attemptProceed);
+      ctaBtn.addEventListener("keydown", (event) => {
+        if (event.key === " " || event.key === "Enter") {
+          attemptProceed(event);
+        }
+      });
+
+      function fillFromIndex(startIndex, rawText) {
+        const digits = rawText.replace(/\D/g, "");
+        if (!digits) return;
+
+        let idx = startIndex;
+        for (let i = 0; i < digits.length && idx < inputs.length; i += 1) {
+          inputs[idx].value = digits[i];
+          inputs[idx].dataset.prev = digits[i];
+          idx += 1;
+        }
+
+        const nextFocus = Math.min(idx, inputs.length - 1);
+        inputs[nextFocus].focus();
+        inputs[nextFocus].select();
+        evaluatePasscode();
+      }
+
+      inputs.forEach((input, index) => {
+        input.dataset.prev = input.value;
+
+        input.addEventListener("beforeinput", (event) => {
+          if (event.inputType === "insertText" && event.data && /\D/.test(event.data)) {
+            event.preventDefault();
+          }
+        });
+
+        input.addEventListener("input", () => {
+          const digits = input.value.replace(/\D/g, "");
+          const prev = input.dataset.prev || "";
+
+          if (!digits) {
+            input.value = "";
+            input.dataset.prev = "";
+            evaluatePasscode();
+            return;
+          }
+
+          // If box already had 1 digit and user typed 1 more digit, replace cleanly and advance
+          if (digits.length === 2 && prev.length === 1) {
+            const nextChar = digits[0] === prev ? digits[1] : digits[0];
+            input.value = nextChar;
+            input.dataset.prev = nextChar;
+            if (index < inputs.length - 1) {
+              inputs[index + 1].focus();
+              inputs[index + 1].select();
+            }
+            evaluatePasscode();
+            return;
+          }
+
+          if (digits.length > 1) {
+            fillFromIndex(index, digits);
+            return;
+          }
+
+          input.value = digits;
+          input.dataset.prev = digits;
+          if (index < inputs.length - 1) {
+            inputs[index + 1].focus();
+            inputs[index + 1].select();
+          }
+          evaluatePasscode();
+        });
+
+        input.addEventListener("keydown", (event) => {
+          if (clearTimer && /^[0-9]$/.test(event.key)) {
+            clearTimeout(clearTimer);
+            clearTimer = 0;
+            inputs.forEach((el) => {
+              el.value = "";
+              el.dataset.prev = "";
+            });
+            inputs[0].focus();
+          }
+
+          if (event.key === "Backspace") {
+            if (clearTimer) {
+              clearTimeout(clearTimer);
+              clearTimer = 0;
+            }
+            if (input.value) {
+              input.value = "";
+              input.dataset.prev = "";
+              evaluatePasscode();
+              event.preventDefault();
+              return;
+            }
+            if (index > 0) {
+              inputs[index - 1].value = "";
+              inputs[index - 1].dataset.prev = "";
+              inputs[index - 1].focus();
+              evaluatePasscode();
+              event.preventDefault();
+            }
+          } else if (event.key === "ArrowLeft" && index > 0) {
+            inputs[index - 1].focus();
+            inputs[index - 1].select();
+            event.preventDefault();
+          } else if (event.key === "ArrowRight" && index < inputs.length - 1) {
+            inputs[index + 1].focus();
+            inputs[index + 1].select();
+            event.preventDefault();
+          } else if (event.key === "Home") {
+            inputs[0].focus();
+            inputs[0].select();
+            event.preventDefault();
+          } else if (event.key === "End") {
+            inputs[inputs.length - 1].focus();
+            inputs[inputs.length - 1].select();
+            event.preventDefault();
+          } else if (event.key === "Enter") {
+            attemptProceed(event);
+          }
+        });
+
+        input.addEventListener("paste", (event) => {
+          event.preventDefault();
+          const pasted = (event.clipboardData || window.clipboardData).getData("text");
+          fillFromIndex(index, pasted);
+        });
+
+        input.addEventListener("focus", () => {
+          input.select();
+        });
+      });
+
+      setLockedState("");
+    })();
+  </script>
+  <script src="./assets/bgm.js" defer></script>
+</body>
+</html>
